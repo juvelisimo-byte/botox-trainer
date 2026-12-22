@@ -29,8 +29,8 @@ async function decrypt(keyBytes,token){
 // Navigation is presentation only: added to already-authorized, decrypted study pages.
 function addStudyNavigation(html,page){
  if(!['guide','trainer','summaries'].includes(page)||html.includes('id="study-quick-nav"'))return html;
- const links=[["guide", "מדריך"], ["trainer", "שאלות ותרגול"], ["summaries", "סיכום יומי"]];
- const nav='<nav id="study-quick-nav" aria-label="ניווט מהיר בין מסכי הלימוד">'+links.map(([id,label])=>'<a href="'+id+'.html"'+(id===page?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
+ const links=[["index#search", "חיפוש"], ["guide", "מדריך"], ["trainer", "שאלות ותרגול"], ["summaries", "סיכום יומי"]];
+ const nav='<nav id="study-quick-nav" aria-label="ניווט מהיר בין מסכי הלימוד">'+links.map(([id,label])=>'<a href="'+(id==='index#search'?'index.html#search':id+'.html')+'"'+(id===page?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
  return html.replace('</head>','<link rel="stylesheet" href="study-quick-nav.css?v=1">\n</head>').replace(/<\/body>(?=\s*<\/html>\s*$)/i,()=>nav+'\n</body>');
 }
 async function handle(u){
@@ -44,7 +44,7 @@ async function handle(u){
  if(handling)return;
  handling=true;busy(true);message('מאמת הרשאה ופותח את מרכז הלימוד…');$('gate-controls').hidden=true;$('gate-verify').hidden=true;
  try{
-  await getIdToken(u,true);
+  await getIdToken(u);
   const snapshot=await getDocFromServer(doc(db,'siteAccess','current'));
   const data=snapshot.data();
   if(!snapshot.exists()||data?.version!==config.version||typeof data?.key!=='string')throw Error('access-config');

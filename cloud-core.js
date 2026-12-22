@@ -5,7 +5,7 @@ const safeKey=k=>typeof k==='string'&&k.length<180&&!['__proto__','constructor',
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 const numeric=x=>Number.isFinite(x)?x:0;
-const fields={trainer:['srs','edits','performance','customCards','mistakes','dailyPlans','dailyDone'],reading:['positions','fractions'],simulator:['cases']};
+const fields={trainer:['srs','edits','performance','customCards','mistakes','dailyPlans','dailyDone','newSeen','statsDays'],reading:['positions','fractions'],simulator:['cases','metrics','combined','landmarks']};
 function normalized(section,state){
  const s=copy(object(state));if(section==='trainer')s.customCards=Object.fromEntries((Array.isArray(s.customCards)?s.customCards:Object.values(object(s.customCards))).filter(c=>c&&safeKey(c.id)).map(c=>[c.id,c]));
  return s;
@@ -62,7 +62,7 @@ export function legacyMerge(section,current,legacy){
  const a=normalized(section,current),b=normalized(section,legacy);
  if(section==='trainer'){
   a.xp=Math.max(numeric(a.xp),numeric(b.xp));a.streak=Math.max(numeric(a.streak),numeric(b.streak));
-  for(const key of ['srs','performance','edits','customCards','mistakes','dailyPlans','dailyDone']){
+  for(const key of ['srs','performance','edits','customCards','mistakes','dailyPlans','dailyDone','newSeen','statsDays']){
    a[key]=object(a[key]);
    for(const [id,x] of Object.entries(object(b[key]))){
     if(!safeKey(id))continue;
