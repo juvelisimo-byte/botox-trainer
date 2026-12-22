@@ -26,6 +26,13 @@ async function decrypt(keyBytes,token){
  if(!window.DecompressionStream)throw Error('browser');
  return dec.decode(await new Response(new Blob([clear]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
+// Navigation is presentation only: added to already-authorized, decrypted study pages.
+function addStudyNavigation(html,page){
+ if(!['guide','trainer','summaries'].includes(page)||html.includes('id="study-quick-nav"'))return html;
+ const links=[["guide", "מדריך"], ["trainer", "שאלות ותרגול"], ["summaries", "סיכום יומי"]];
+ const nav='<nav id="study-quick-nav" aria-label="ניווט מהיר בין מסכי הלימוד">'+links.map(([id,label])=>'<a href="'+id+'.html"'+(id===page?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
+ return html.replace('</head>','<link rel="stylesheet" href="study-quick-nav.css?v=1">\n</head>').replace(/<\/body>(?=\s*<\/html>\s*$)/i,()=>nav+'\n</body>');
+}
 async function handle(u){
  const seq=++attempt;if(opened)return;
  if(!u){showLogin();if(status.textContent.includes('טוען את שירות'))message('בחרו דרך התחברות.');return;}
@@ -49,7 +56,7 @@ async function handle(u){
   sessionStorage.setItem(TAB_UID,u.uid);
   try{localStorage.setItem(LOCAL_UID,u.uid)}catch{}
   opened=true;unsub();
-  document.open();document.write(html);document.close();
+  document.open();document.write(addStudyNavigation(html,page));document.close();
  }catch(e){
   handling=false;if(e?.code==='permission-denied'){await deny();return;}showLogin();busy(false);
   message(e.message==='access-config'?'האתר בשלבי עדכון. נסו שוב בעוד רגע.':e.message==='browser'?'נדרש דפדפן עדכני.':'לא ניתן לטעון את תוכן האתר. בדקו את החיבור ונסו שוב.','error');
