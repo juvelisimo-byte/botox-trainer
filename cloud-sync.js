@@ -1,9 +1,7 @@
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
-import {getFirestore,doc,getDocFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
-import {diff,commit,applyLocal,emptyRecord,legacyMerge} from './cloud-core.js?v=sync1';
-const firebaseConfig={apiKey:'AIzaSyAopWPOHBDh9cfMUu_XtFaizPMusXpGfoE',authDomain:'botox-trainer-yuval.firebaseapp.com',projectId:'botox-trainer-yuval',storageBucket:'botox-trainer-yuval.firebasestorage.app',messagingSenderId:'225465426563',appId:'1:225465426563:web:4c892a6b57db383cb831b6'};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+import {auth,db,TAB_UID} from './firebase-client.js?v=personal1';
+import {signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {doc,getDocFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import {diff,commit,applyLocal,emptyRecord,legacyMerge} from './cloud-core.js?v=personal1';
 const storage=window.StudyCloudStorage;
 const clone=x=>JSON.parse(JSON.stringify(x??null));
 const hooks=window.StudyCloudHooks||[];
@@ -17,7 +15,7 @@ const syncKey=(id,section,part)=>'botox_sync_v1::'+id+'::'+section+'::'+part;
 const isNew=(h,d)=>!diff(h.section,h.defaults(),d).length;
 const canSync=()=>!!uid&&auth.currentUser?.uid===uid;
 function setUI(){
- const e=$('cloud-login');if(e){e.disabled=false;e.textContent=user?'🚪 התנתק':'☁ התחבר עם Google';}
+ const e=$('cloud-login');if(e){e.disabled=false;e.textContent=user?'התנתק':'מתחבר…';}
  const label=$('cloud-account');if(label)label.textContent=user?(user.displayName||user.email||'פרופיל אישי'):'שמירה מקומית בלבד';
  const importBtn=$('cloud-import');if(importBtn)importBtn.hidden=!user||!hooks.some(h=>h.legacy?.(user)&&!isNew(h,h.legacy(user)));
  const syncBtn=$('cloud-sync');if(syncBtn)syncBtn.hidden=!user;
@@ -79,8 +77,7 @@ async function login(){
    const ok=await syncNow();if(!ok&&!confirm('הסנכרון לא הושלם. הנתונים המקומיים של החשבון יישארו במכשיר. להתנתק בכל זאת?'))return;
    await signOut(auth);
   }else{
-   const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-   await signInWithPopup(auth,p);
+   location.replace('index.html');
   }
  }catch(e){status(e?.code==='auth/popup-blocked'?'הדפדפן חסם חלון כניסה. אפשרו חלונות קופצים ונסו שוב.':e?.code==='auth/popup-closed-by-user'?'חלון הכניסה נסגר.':'ההתחברות לא הושלמה ('+(e?.code||'שגיאה')+').');}
  finally{if(btn)btn.disabled=false;}
@@ -97,8 +94,8 @@ $('cloud-import')?.addEventListener('click',async()=>{
  schedule();await syncNow(false);
 });
 $('profile-btn')?.addEventListener('click',e=>{if(user){e.stopImmediatePropagation();$('cloud-account')?.scrollIntoView({block:'center',behavior:'smooth'});}},true);
-setPersistence(auth,browserLocalPersistence).catch(()=>{});
 onAuthStateChanged(auth,async u=>{
+ if(!u||!u.emailVerified||u.uid!==sessionStorage.getItem(TAB_UID)){epoch++;uid=null;user=null;return;}
  epoch++;clearTimeout(timer);clearTimeout(retry);user=u||null;uid=u?.uid||null;
  storage.setUid(uid);
  for(const h of hooks)h.switchUser(uid,u);
