@@ -1,7 +1,7 @@
 import {auth,db,TAB_UID} from './firebase-client.js?v=personal1';
 import {signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {doc,getDocFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
-import {diff,commit,applyLocal,emptyRecord,legacyMerge} from './cloud-core.js?v=personal1';
+import {diff,commit,applyLocal,emptyRecord,legacyMerge} from './cloud-core.js?v=ux2';
 const storage=window.StudyCloudStorage;
 const clone=x=>JSON.parse(JSON.stringify(x??null));
 const hooks=window.StudyCloudHooks||[];
