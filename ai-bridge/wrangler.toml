@@ -1,0 +1,10 @@
+name = "botox-study-ai-bridge"
+main = "worker.mjs"
+compatibility_date = "2026-12-22"
+[vars]
+ALLOWED_ORIGIN = "https://juvelisimo-byte.github.io"
+# Set OPENAI_MODEL / GEMINI_MODEL using a model available in your API account.
+[[ratelimits]]
+name = "AI_RATE_LIMIT"
+namespace_id = "81713"
+simple = { limit = 8, period = 60 }
