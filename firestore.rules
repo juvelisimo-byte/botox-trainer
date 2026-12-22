@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid && request.auth.token.email_verified == true;
+    }
+    function validProgress() {
+      return request.resource.data.keys().hasAll(['payload','updatedAt','version']) &&
+        request.resource.data.keys().hasOnly(['payload','updatedAt','version']) &&
+        request.resource.data.payload is string && request.resource.data.payload.size() <= 600000 &&
+        request.resource.data.version == 1 && request.resource.data.updatedAt == request.time;
+    }
+    match /users/{uid}/progress/{section} {
+      allow get: if owner(uid) && section in ['trainer','reading','simulator'];
+      allow create, update: if owner(uid) && section in ['trainer','reading','simulator'] && validProgress();
+      allow list, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
