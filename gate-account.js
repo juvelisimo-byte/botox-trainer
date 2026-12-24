@@ -1,3 +1,4 @@
+import {addBotoxFocus} from './study-focus.js?v=1';
 import {auth,db,TAB_UID,LOCAL_UID} from './firebase-client.js?v=personal1';
 import {GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence,reload,getIdToken} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {doc,getDocFromServer} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
@@ -220,7 +221,7 @@ async function handle(u){
   let html;try{html=await decrypt(bytes,payload)}finally{bytes.fill(0)}
   if(!current())return;
   sessionStorage.setItem(TAB_UID,u.uid);try{localStorage.setItem(LOCAL_UID,u.uid)}catch{}
-  opened=true;unsub();document.open();document.write(addStudyAIRepair(addStudyNavigation(html,page),page));document.close();
+  opened=true;unsub();document.open();document.write(addBotoxFocus(addStudyAIRepair(addStudyNavigation(html,page),page),page));document.close();
  }catch(e){
   if(!current())return;
   if(e?.code==='permission-denied'){await deny();return}
@@ -258,3 +259,4 @@ else {
   unsub=onAuthStateChanged(auth,u=>{handle(u).catch(()=>shellError('טעינת העמוד נכשלה. נסו שוב.',{choose:!!auth.currentUser}))});
  }catch(e){clearTimeout(authTimer);shellError('לא ניתן לשחזר כרגע את הסשן. נסו שוב.')}
 }
+
